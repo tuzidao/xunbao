@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寻宝大冒险</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #86e1e1, #8ceb85, #ecec80);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, #3d922e, #34791e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(to right, #ff8a00, #da1b60);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background: #333;
+            border-radius: 10px;
+            height: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #dfb585, #dd92ad);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 10px;
+        }
+        
+        .story-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .story-step {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-left: 3px solid #ff8a00;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0 5px 5px 0;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .success {
+            border-left-color: #4CAF50;
+        }
+        
+        .failure {
+            border-left-color: #f44336;
+        }
+        
+        .animation-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            margin: 20px 0;
+        }
+        
+        .treasure-animation {
+            width: 100px;
+            height: 100px;
+            background: gold;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            box-shadow: 0 0 20px gold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px gold; }
+            50% { transform: scale(1.1); box-shadow: 0 0 30px gold; }
+            100% { transform: scale(1); box-shadow: 0 0 20px gold; }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: #333;
+            margin: 0 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .step.active {
+            background: linear-gradient(to right, #dc7a91, #e06b96);
+        }
+        
+        .step.completed {
+            background: #4CAF50;
+        }
+        
+        .treasure-result {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            animation: glow 1.5s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px gold; }
+            to { box-shadow: 0 0 20px gold; }
+        }
+        
+        .interaction-area {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .choice-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .choice-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #ff8a00;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .choice-btn:hover {
+            background: rgba(255, 138, 0, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .riddle-input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 2px solid #ff8a00;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 200px;
+            margin: 10px;
+        }
+        
+        .submit-btn {
+            padding: 10px 20px;
+            background: #ff8a00;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .character {
+            font-size: 3rem;
+            margin: 10px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <h1>寻宝大冒险</h1>
+    
+    <div class="container">
+        <div class="step-indicator">
+            <div class="step" id="step1">获取线索</div>
+            <div class="step" id="step2">解码文字</div>
+            <div class="step" id="step3">咨询长者</div>
+            <div class="step" id="step4">解答谜题</div>
+            <div class="step" id="step5">穿越迷宫</div>
+            <div class="step" id="step6">击败守护者</div>
+            <div class="step" id="step7">寻找宝箱</div>
+            <div class="step" id="step8">打开宝藏</div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">开始寻宝</button>
+            <button id="resetBtn" disabled>重新开始</button>
+        </div>
+        
+        <div class="animation-area">
+            <div class="character hidden" id="character">🧙‍♂️</div>
+            <div class="treasure-animation hidden" id="treasureAnimation">💎</div>
+        </div>
+        
+        <div class="story-container" id="storyContainer">
+            <div class="story-step">点击"开始寻宝"按钮，开启你的冒险之旅...</div>
+        </div>
+        
+        <div class="interaction-area hidden" id="interactionArea">
+            <div id="interactionText"></div>
+            <div class="choice-buttons" id="choiceButtons"></div>
+        </div>
+        
+        <div class="treasure-result hidden" id="treasureResult"></div>
+    </div>
+    
+  
+
+    <script>
+        // 问题库
+        const questionBank = [
+            { question: "26个字母谁最重？", answer: "N" },
+            { question: "A和C谁更高？", answer: "C" },
+            { question: "O躺下会变成什么？", answer: "Olay" },
+            { question: "哪个字母最勤劳？", answer: "B" },
+            { question: "哪个字母经常问问题？", answer: "Y" }
+        ];
+
+        // 方向对应的问题
+        const directionQuestions = {
+            "左": "26个字母谁最重？",
+            "右": "A和C谁更高？",
+            "前": "O躺下会变成什么？",
+            "后": "哪个字母最勤劳？"
+        };
+
+        // 模拟宝藏地图API - 使用async/await实现
+        class TreasureMap {
+            static getInitialClue() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve("在古老的图书馆里找到了第一个线索...");
+                    }, 1000);
+                });
+            }
+
+            static decodeAncientScript(clue) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        if (!clue) {
+                            reject("没有线索可以解码!");
+                        }
+                        // 随机选择一个谜题
+                        const randomIndex = Math.floor(Math.random() * questionBank.length);
+                        const randomQuestion = questionBank[randomIndex];
+                        // 存储当前问题到全局变量
+                        window.currentQuestion = randomQuestion.question;
+                        resolve(`解码成功!但要继续前进，请回答这个问题: ${randomQuestion.question}`);
+                    }, 1500);
+                });
+            }
+
+            static searchTemple(location) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const random = Math.random();
+                        if (random < 0.3) {
+                            reject("糟糕!遇到了神庙守卫!");
+                        } else {
+                            resolve("找到了一个神秘的箱子...");
+                        }
+                    }, 2000);
+                });
+            }
+
+            static openTreasureBox() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve("恭喜!你找到了传说中的宝藏!");
+                    }, 1000);
+                });
+            }
+
+            static consultWiseElder() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve("智慧长者告诉你: 宝藏被分成了三部分，分别藏在不同的地方...");
+                    }, 1200);
+                });
+            }
+
+            static solveRiddle(question, answer) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const correctAnswer = questionBank.find(q => q.question === question)?.answer;
+                        
+                        if (correctAnswer && correctAnswer.toLowerCase() === answer.toLowerCase()) {
+                            resolve(`谜题解答正确! ${correctAnswer}是正确答案。`);
+                        } else {
+                            reject("无法解答这个谜题!");
+                        }
+                    }, 1500);
+                });
+            }
+
+            static navigateLabyrinth(direction, answer) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const question = directionQuestions[direction];
+                        const correctAnswer = questionBank.find(q => q.question === question)?.answer;
+                        
+                        if (correctAnswer && correctAnswer.toLowerCase() === answer.toLowerCase()) {
+                            resolve(`你选择了${direction}方向，回答正确!成功穿越迷宫!发现了一个隐藏的密室...`);
+                        } else {
+                            reject(`你选择了${direction}方向，但回答错误。在迷宫中迷路了!需要重新尝试...`);
+                        }
+                    }, 2000);
+                });
+            }
+
+            static fightGuardian(weapon) {
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        const weapons = {
+                            "剑": 0.7,
+                            "魔法杖": 0.8,
+                            "弓箭": 0.6,
+                            "空手": 0.3
+                        };
+                        
+                        const victoryChance = weapons[weapon] || 0.5;
+                        const victory = Math.random() < victoryChance;
+                        
+                        if (victory) {
+                            resolve(`你使用${weapon}成功击败守护者!获得了进入宝藏室的权限...`);
+                        } else {
+                            reject(`你使用${weapon}被守护者击败了!需要提升实力后再次挑战...`);
+                        }
+                    }, 1800);
+                });
+            }
+
+            static async extendedTreasureHunt() {
+                const steps = [
+                    { id: 'step1', method: () => this.getInitialClue() },
+                    { id: 'step2', method: (clue) => this.decodeAncientScript(clue) },
+                    { id: 'step3', method: () => this.consultWiseElder() },
+                    { id: 'step4', method: (answer) => this.solveRiddle(window.currentQuestion, answer) },
+                    { id: 'step5', method: (direction, answer) => this.navigateLabyrinth(direction, answer) },
+                    { id: 'step6', method: (weapon) => this.fightGuardian(weapon) },
+                    { id: 'step7', method: (location) => this.searchTemple(location) },
+                    { id: 'step8', method: () => this.openTreasureBox() }
+                ];
+                
+                let result = "";
+                let userInput = "";
+                
+                for (let i = 0; i < steps.length; i++) {
+                    const step = steps[i];
+                    updateStepProgress(step.id, 'active');
+                    
+                    try {
+                        // 显示互动区域（如果需要用户输入）
+                        if (i === 3) {
+                            // 解答谜题环节 - 使用全局变量中的问题
+                            userInput = await showInteraction(i, window.currentQuestion);
+                        } else if (i === 4) {
+                            // 迷宫方向选择
+                            const directionAnswer = await showInteraction(i);
+                            userInput = directionAnswer;
+                        } else if (i === 5) {
+                            // 武器选择
+                            userInput = await showInteraction(i);
+                        }
+                        
+                        if (i === 1 || i === 6) {
+                            // 需要前一步结果的步骤
+                            result = await step.method(result);
+                        } else if (i === 4) {
+                            // 需要用户输入的步骤（方向选择+问题回答）
+                            const [direction, answer] = userInput.split('|');
+                            result = await step.method(direction, answer);
+                        } else if (i === 3 || i === 5) {
+                            // 需要用户输入的步骤
+                            result = await step.method(userInput);
+                        } else {
+                            result = await step.method();
+                        }
+                        
+                        addStoryStep(result, 'success');
+                        updateStepProgress(step.id, 'completed');
+                        updateProgressBar((i + 1) * (100 / steps.length));
+                    } catch (error) {
+                        addStoryStep(`任务失败: ${error}`, 'failure');
+                        updateStepProgress(step.id, 'failed');
+                        throw error;
+                    }
+                }
+                
+                return result;
+            }
+        }
+
+        // DOM元素
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const storyContainer = document.getElementById('storyContainer');
+        const progressBar = document.getElementById('progressBar');
+        const treasureAnimation = document.getElementById('treasureAnimation');
+        const treasureResult = document.getElementById('treasureResult');
+        const interactionArea = document.getElementById('interactionArea');
+        const interactionText = document.getElementById('interactionText');
+        const choiceButtons = document.getElementById('choiceButtons');
+        const character = document.getElementById('character');
+
+        // 添加故事步骤
+        function addStoryStep(text, type = '') {
+            const stepElement = document.createElement('div');
+            stepElement.className = `story-step ${type}`;
+            stepElement.textContent = text;
+            storyContainer.appendChild(stepElement);
+            storyContainer.scrollTop = storyContainer.scrollHeight;
+        }
+
+        // 更新进度条
+        function updateProgressBar(percentage) {
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // 更新步骤状态
+        function updateStepProgress(stepId, status) {
+            const stepElement = document.getElementById(stepId);
+            stepElement.className = 'step';
+            
+            if (status === 'active') {
+                stepElement.classList.add('active');
+            } else if (status === 'completed') {
+                stepElement.classList.add('completed');
+            } else if (status === 'failed') {
+                stepElement.style.background = '#f44336';
+            }
+        }
+
+        // 显示互动区域
+        function showInteraction(stepIndex, question = "") {
+            return new Promise((resolve) => {
+                interactionArea.classList.remove('hidden');
+                character.classList.remove('hidden');
+                
+                if (stepIndex === 3) {
+                    // 解答谜题环节 - 使用全局变量中的问题
+                    interactionText.innerHTML = `解码过程中出现了一个谜题：<br><strong>${question}</strong>`;
+                    choiceButtons.innerHTML = `
+                        <input type="text" class="riddle-input" id="riddleAnswer" placeholder="请输入答案">
+                        <button class="submit-btn" id="submitRiddle">提交答案</button>
+                    `;
+                    
+                    const submitHandler = () => {
+                        const answer = document.getElementById('riddleAnswer').value;
+                        if (answer.trim() !== '') {
+                            interactionArea.classList.add('hidden');
+                            character.classList.add('hidden');
+                            document.getElementById('submitRiddle').removeEventListener('click', submitHandler);
+                            resolve(answer);
+                        }
+                    };
+                    
+                    document.getElementById('submitRiddle').addEventListener('click', submitHandler);
+                } else if (stepIndex === 4) {
+                    // 迷宫方向选择 - 每个方向都有不同问题
+                    interactionText.innerHTML = "你来到了一个迷宫入口，有四条路可选：";
+                    choiceButtons.innerHTML = `
+                        <button class="choice-btn" data-direction="左">向左走</button>
+                        <button class="choice-btn" data-direction="右">向右走</button>
+                        <button class="choice-btn" data-direction="前">向前走</button>
+                        <button class="choice-btn" data-direction="后">向后走</button>
+                    `;
+                    
+                    document.querySelectorAll('.choice-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const direction = e.target.getAttribute('data-direction');
+                            const question = directionQuestions[direction];
+                            
+                            // 显示方向对应的问题
+                            interactionText.innerHTML = `你选择了${direction}方向，但要继续前进，请回答：<br><strong>${question}</strong>`;
+                            choiceButtons.innerHTML = `
+                                <input type="text" class="riddle-input" id="directionAnswer" placeholder="请输入答案">
+                                <button class="submit-btn" id="submitDirection">提交答案</button>
+                            `;
+                            
+                            const submitHandler = () => {
+                                const answer = document.getElementById('directionAnswer').value;
+                                if (answer.trim() !== '') {
+                                    interactionArea.classList.add('hidden');
+                                    character.classList.add('hidden');
+                                    resolve(`${direction}|${answer}`);
+                                }
+                            };
+                            
+                            document.getElementById('submitDirection').addEventListener('click', submitHandler);
+                        });
+                    });
+                } else if (stepIndex === 5) {
+                    // 武器选择
+                    interactionText.innerHTML = "你遇到了神庙守护者！选择你的武器：";
+                    choiceButtons.innerHTML = `
+                        <button class="choice-btn" data-weapon="剑">剑（攻击力强）</button>
+                        <button class="choice-btn" data-weapon="魔法杖">魔法杖（魔法攻击）</button>
+                        <button class="choice-btn" data-weapon="弓箭">弓箭（远程攻击）</button>
+                        <button class="choice-btn" data-weapon="空手">空手（高风险）</button>
+                    `;
+                    
+                    document.querySelectorAll('.choice-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const weapon = e.target.getAttribute('data-weapon');
+                            interactionArea.classList.add('hidden');
+                            character.classList.add('hidden');
+                            resolve(weapon);
+                        });
+                    });
+                }
+            });
+        }
+
+        // 开始寻宝
+        startBtn.addEventListener('click', async () => {
+            startBtn.disabled = true;
+            resetBtn.disabled = true;
+            storyContainer.innerHTML = '';
+            updateProgressBar(0);
+            
+            // 重置所有步骤
+            document.querySelectorAll('.step').forEach(step => {
+                step.className = 'step';
+            });
+            
+            try {
+                addStoryStep('寻宝开始...准备出发!');
+                
+                const result = await TreasureMap.extendedTreasureHunt();
+                
+                // 显示宝藏动画
+                treasureAnimation.classList.remove('hidden');
+                treasureResult.classList.remove('hidden');
+                treasureResult.textContent = result;
+                
+                addStoryStep('=== 寻宝成功! ===');
+            } catch (error) {
+                addStoryStep('寻宝失败!你可以点击"重新开始"再次尝试。');
+            } finally {
+                resetBtn.disabled = false;
+            }
+        });
+
+        // 重新开始
+        resetBtn.addEventListener('click', () => {
+            storyContainer.innerHTML = '<div class="story-step">点击"开始寻宝"按钮，开启你的冒险之旅...</div>';
+            progressBar.style.width = '0%';
+            treasureAnimation.classList.add('hidden');
+            treasureResult.classList.add('hidden');
+            interactionArea.classList.add('hidden');
+            character.classList.add('hidden');
+            startBtn.disabled = false;
+            resetBtn.disabled = true;
+            
+            // 重置所有步骤
+            document.querySelectorAll('.step').forEach(step => {
+                step.className = 'step';
+            });
+        });
+    </script>
+</body>
+</html>
